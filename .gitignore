@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+draft/
+models/
+data-gen/out/

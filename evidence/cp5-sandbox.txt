@@ -1,0 +1,4 @@
+=== CP5 SANDBOX ISOLATION VERIFICATION (2026-12-15T12:03:01.295325+00:00) ===
+sandbox/probe: {'kernel': '7.2.15-1-omarchy', 'runtime': 'runc'}
+math run_python: {'exit_code': 0, 'timed_out': False, 'stdout': '5050 15\n', 'stderr': '', 'oom_killed': False, 'runtime': 'runc', 'seconds': 0.357}
+network isolation test: exit_code=1 stderr=  File "/usr/local/lib/python3.12/urllib/re

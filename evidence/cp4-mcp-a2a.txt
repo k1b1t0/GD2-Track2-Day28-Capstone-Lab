@@ -1,0 +1,19 @@
+=== CP4 GATEWAY, MCP & A2A VERIFICATION (2026-12-15T12:03:00.970408+00:00) ===
+JWT login OK: viewer & analyst
+--- Backend /tools/call RBAC matrix ---
+viewer -> read_erp: HTTP 403 (Role 'viewer' is not allowed to call 'read_erp')
+viewer -> create_credit_request: HTTP 403 (Role 'viewer' is not allowed to call 'create_credit_request')
+viewer -> ask_research_agent: HTTP 403 (Role 'viewer' is not allowed to call 'ask_research_agent')
+viewer -> read_crm: HTTP 200 count=1
+viewer -> get_document(DOC-CREDIT-05 analyst-only): {'error': 'Document DOC-CREDIT-05 not found or access denied'}
+analyst -> get_document(DOC-CREDIT-05 analyst-only): doc_id=DOC-CREDIT-05 min_role=analyst
+--- Direct MCP tools/list & idempotency ---
+mcp-data tools: ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage']
+mcp-knowledge tools: ['search_documents', 'get_document']
+mcp-actions tools: ['create_credit_request']
+direct mcp-data viewer -> read_erp: {'content': [{'type': 'text', 'text': "Error executing tool read_erp: 403 Forbidden: role 'viewer' cannot call 'read_erp'"}], 'isError': True}
+create_credit_request 1st: {'request_id': 'R-255546', 'status': 'submitted', 'created': True, 'idempotent_replay': False}
+create_credit_request 2nd: {'request_id': 'R-255546', 'status': 'submitted', 'created': False, 'idempotent_replay': True}
+--- A2A agent card & auth ---
+A2A agent card (no token): HTTP 200, skills=['policy-research']
+A2A POST / (no token): HTTP 401

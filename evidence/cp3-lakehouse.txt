@@ -1,0 +1,31 @@
+=== CP3 LAKEHOUSE & AIRFLOW VERIFICATION (2026-12-15T19:01:38+07:00) ===
+--- 1. Initial CDC -> Gold -> Publish ---
+{"changed":false,"rows":0}
+{"changed":true,"counts":{"accounts":200,"orders":2000,"credit_requests":300}}
+{"changed":true,"ok":true,"checks":18}
+{"changed":true,"gold_version":2,"rows":200}
+{"changed":true,"gold_version":2,"published_at":"2026-12-15T12:01:39.477340+00:00","cdc_delay_seconds":66.85,"rows":200}
+{"gold_version":2,"published_at":"2026-12-15T12:01:39.477340+00:00","cdc_delay_seconds":66.85,"rows":200}
+{"bronze/cdc":{"version":1,"rows":2502},"silver/accounts":{"version":2,"rows":200},"silver/orders":{"version":2,"rows":2000},"silver/credit_requests":{"version":2,"rows":300},"gold/account_facts":{"version":2,"rows":200},"gold/region_summary":{"version":2,"rows":8},"bronze/documents":{"version":0,"rows":44},"silver/documents":{"version":1,"rows":44}}
+--- 2. Docs -> Qdrant ---
+docs_bronze: {"changed":false,"rows":0}
+docs_silver: {"changed":true,"rows":44}
+docs_contract: {"changed":true,"ok":true,"rows":44}
+docs_embed: {"changed":true,"upserted":44,"deleted":0}
+--- 3. Replay test (bronze twice -> changed=false, rows unchanged) ---
+rows_before=2502 rows_after=2502 replay={"changed":false,"rows":0}
+--- 4. Contract fail -> Gold unchanged -> Fix -> Gold republished ---
+contract_http=422 gold_before=2 gold_during=2
+{"detail":{"message":"Data contract failed","failed":[{"name":"accounts_segment_credit_cap","dataset":"accounts","violations":1}]}}
+gold_after_fix=3
+--- 5. Delete test (insert C-9999 -> publish -> delete C-9999 -> publish) ---
+after insert C-9999: HTTP 200
+after delete C-9999: HTTP 404
+--- 6. Qdrant semantic search (no LLM) ---
+--- 6. Qdrant semantic search (no LLM) ---
+0.6338 {'doc_id': 'DOC-CREDIT-03', 'title': 'Thẩm quyền phê duyệt yêu cầu nâng hạn mức tín dụng', 'min_role': 'viewer'}
+0.5908 {'doc_id': 'DOC-CREDIT-02', 'title': 'Điều kiện xét duyệt nâng hạn mức tín dụng', 'min_role': 'viewer'}
+0.5811 {'doc_id': 'DOC-GEN-22', 'title': 'Hướng dẫn nghiệp vụ CREDIT khu vực Bình Dương số 22', 'min_role': 'viewer'}
+--- 7. Airflow DAG status ---
+cdc_lakehouse | /opt/airflow/dags/cdc_lakehouse_dag.py | day28  | False    
+docs_qdrant   | /opt/airflow/dags/docs_qdrant_dag.py   | day28  | False    

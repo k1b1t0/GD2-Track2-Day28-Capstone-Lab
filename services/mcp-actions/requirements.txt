@@ -1,0 +1,7 @@
+fastapi==0.115.8
+uvicorn[standard]==0.34.0
+mcp==1.9.4
+pyjwt==2.10.1
+psycopg[binary]==3.2.6
+prometheus-client==0.21.1
+pydantic==2.10.6

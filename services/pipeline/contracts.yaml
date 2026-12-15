@@ -1,0 +1,77 @@
+version: "1.0"
+checks:
+  - name: accounts_non_empty
+    dataset: accounts
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_accounts"
+
+  - name: accounts_unique_id
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_accounts GROUP BY id HAVING COUNT(*) > 1)"
+
+  - name: accounts_id_format
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE id IS NULL OR NOT regexp_matches(id, '^C-[0-9]+$')"
+
+  - name: accounts_non_empty_strings
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE trim(coalesce(display_name, '')) = '' OR trim(coalesce(region, '')) = ''"
+
+  - name: accounts_valid_segment
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE segment NOT IN ('sme', 'mid', 'enterprise')"
+
+  - name: accounts_valid_status
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE status NOT IN ('active', 'paused', 'pending')"
+
+  - name: accounts_non_negative_credit
+    dataset: accounts
+    sql: "SELECT COUNT(*) AS violations FROM silver_accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"
+
+  - name: accounts_segment_credit_cap
+    dataset: accounts
+    sql: >
+      SELECT COUNT(*) AS violations FROM silver_accounts
+      WHERE (segment = 'sme' AND credit_vnd > 400000000)
+         OR (segment = 'mid' AND credit_vnd > 2000000000)
+         OR (segment = 'enterprise' AND credit_vnd > 10000000000)
+
+  - name: orders_non_empty
+    dataset: orders
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_orders"
+
+  - name: orders_unique_id
+    dataset: orders
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_orders GROUP BY id HAVING COUNT(*) > 1)"
+
+  - name: orders_valid_status
+    dataset: orders
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders WHERE status NOT IN ('draft', 'confirmed', 'paid')"
+
+  - name: orders_non_negative_amount
+    dataset: orders
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders WHERE amount_vnd IS NULL OR amount_vnd < 0"
+
+  - name: orders_fk_account_exists
+    dataset: orders
+    sql: "SELECT COUNT(*) AS violations FROM silver_orders o LEFT JOIN silver_accounts a ON o.account_id = a.id WHERE a.id IS NULL"
+
+  - name: credit_requests_non_empty
+    dataset: credit_requests
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS violations FROM silver_credit_requests"
+
+  - name: credit_requests_unique_id
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) AS violations FROM (SELECT id FROM silver_credit_requests GROUP BY id HAVING COUNT(*) > 1)"
+
+  - name: credit_requests_positive_amount
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"
+
+  - name: credit_requests_valid_status
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests WHERE status NOT IN ('submitted', 'approved', 'rejected')"
+
+  - name: credit_requests_fk_account_exists
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) AS violations FROM silver_credit_requests r LEFT JOIN silver_accounts a ON r.account_id = a.id WHERE a.id IS NULL"

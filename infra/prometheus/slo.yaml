@@ -1,0 +1,51 @@
+groups:
+  - name: day28_slo
+    rules:
+      - record: day28:availability_1h
+        expr: >
+          sum(rate(day28_agent_chats_total{outcome!="error"}[1h]))
+          /
+          clamp_min(sum(rate(day28_agent_chats_total[1h])), 1e-9)
+
+      - record: day28:latency_p95_5m
+        expr: histogram_quantile(0.95, sum(rate(day28_agent_chat_seconds_bucket[5m])) by (le))
+
+      - alert: AgentAvailabilityLow
+        expr: day28:availability_1h < 0.99 and sum(increase(day28_agent_chats_total[1h])) >= 10
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Agent availability below 99% over 1h"
+
+      - alert: AgentLatencyHigh
+        expr: day28:latency_p95_5m > 20 and sum(increase(day28_agent_chats_total[5m])) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent p95 latency above 20s"
+
+      - alert: PipelineStalled
+        expr: absent(day28_pipeline_steps_total{step="bronze",outcome="ok"}) or increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m]) == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bronze pipeline heartbeat missing for 15m"
+
+      - alert: PipelineErrors
+        expr: increase(day28_pipeline_steps_total{outcome="error"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pipeline step errors detected in last 10m"
+
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus target {{ $labels.job }} is down"

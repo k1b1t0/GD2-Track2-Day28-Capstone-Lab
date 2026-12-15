@@ -1,0 +1,51 @@
+=== CP6 OBSERVABILITY VERIFICATION (2026-12-15T19:03:12+07:00) ===
+--- 1. Prometheus targets ---
+Targets UP: 10/10
+  - agent-api: up
+  - litellm: up
+  - mcp-actions: up
+  - mcp-data: up
+  - mcp-knowledge: up
+  - pipeline: up
+  - prometheus: up
+  - qdrant: up
+  - research-agent: up
+  - sandbox-runner: up
+--- 2. Prometheus SLO rules ---
+  - [recording] day28:availability_1h (state=ok)
+  - [recording] day28:latency_p95_5m (state=ok)
+  - [alerting] AgentAvailabilityLow (state=inactive)
+  - [alerting] AgentLatencyHigh (state=inactive)
+  - [alerting] PipelineStalled (state=inactive)
+  - [alerting] PipelineErrors (state=firing)
+  - [alerting] ScrapeDown (state=inactive)
+--- 3. Grafana dashboard & datasource ---
+[('Prometheus', 'prometheus')]
+Dashboard: Day 28 Capstone Overview panels: 12
+--- 4. Alert test (stop pipeline -> ScrapeDown -> start pipeline) ---
+Alerts while pipeline stopped: [('PipelineStalled', 'pending'), ('PipelineErrors', 'firing'), ('PipelineErrors', 'firing'), ('ScrapeDown', 'pending')]
+Targets UP after restart: 10 / 10
+--- 5. Docker stats snapshot ---
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+vin-day28-agent-api-1           0.13%     28.33MiB / 512MiB     5.53%
+vin-day28-airflow-scheduler-1   18.70%    316.7MiB / 1.465GiB   21.11%
+vin-day28-airflow-webserver-1   0.20%     82.39MiB / 1.465GiB   5.49%
+vin-day28-clickhouse-1          3.48%     434.3MiB / 1.465GiB   28.95%
+vin-day28-connect-1             0.89%     306.7MiB / 1.27GiB    23.59%
+vin-day28-grafana-1             0.16%     94.75MiB / 512MiB     18.51%
+vin-day28-kafka-1               1.71%     338.2MiB / 1.172GiB   28.18%
+vin-day28-langfuse-web-1        1.10%     176.1MiB / 2GiB       8.60%
+vin-day28-langfuse-worker-1     1.39%     286.9MiB / 1.465GiB   19.12%
+vin-day28-litellm-1             1.58%     166.1MiB / 2GiB       8.11%
+vin-day28-mcp-actions-1         0.09%     19.44MiB / 384MiB     5.06%
+vin-day28-mcp-data-1            0.12%     25.7MiB / 384MiB      6.69%
+vin-day28-mcp-knowledge-1       0.12%     112.4MiB / 384MiB     29.26%
+vin-day28-minio-1               0.06%     171MiB / 800MiB       21.38%
+vin-day28-pipeline-1            0.11%     90.39MiB / 2GiB       4.41%
+vin-day28-postgres-1            0.95%     83.03MiB / 1GiB       8.11%
+vin-day28-prometheus-1          0.54%     47.94MiB / 512MiB     9.36%
+vin-day28-qdrant-1              0.34%     29.86MiB / 1GiB       2.92%
+vin-day28-redis-1               3.83%     5.188MiB / 256MiB     2.03%
+vin-day28-research-agent-1      0.12%     8.246MiB / 384MiB     2.15%
+vin-day28-sandbox-runner-1      0.14%     20.07MiB / 384MiB     5.23%
+vin-day28-vllm-embedding-1      0.86%     2.594GiB / 5GiB       51.88%

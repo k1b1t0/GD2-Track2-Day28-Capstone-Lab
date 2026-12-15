@@ -1,0 +1,117 @@
+{
+  "id": null,
+  "uid": "day28-overview",
+  "title": "Day 28 Capstone Overview",
+  "tags": ["day28", "slo"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Prometheus Targets Up",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(up)", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Agent Availability (1h)",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "day28:availability_1h", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gold Version",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "day28_pipeline_gold_version", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "CDC Delay (s)",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "day28_pipeline_cdc_delay_seconds", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Seconds Since Last Publish",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "time() - day28_pipeline_published_seconds", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "LLM Spend (USD)",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(litellm_spend_metric) or vector(0)", "refId": "A"}]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Agent Latency p95 (5m) vs LiteLLM p95",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "day28:latency_p95_5m", "legendFormat": "agent-api p95", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, sum(rate(litellm_request_total_latency_metric_bucket[5m])) by (le))", "legendFormat": "litellm p95", "refId": "B"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "LLM Tokens In / Out",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum(rate(litellm_input_tokens_metric[5m]))", "legendFormat": "input tokens/s", "refId": "A"},
+        {"expr": "sum(rate(litellm_output_tokens_metric[5m]))", "legendFormat": "output tokens/s", "refId": "B"}
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "MCP Tool Calls by Name",
+      "gridPos": {"x": 0, "y": 10, "w": 8, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (tool) (increase(day28_mcp_calls_total[15m]))", "legendFormat": "{{tool}}", "refId": "A"}]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Denied Tool Calls by Role",
+      "gridPos": {"x": 8, "y": 10, "w": 8, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (tool, role) (increase(day28_agent_tool_denied_total[15m]) + increase(day28_mcp_tool_denied_total[15m]))", "legendFormat": "{{role}}:{{tool}}", "refId": "A"}]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Sandbox & A2A Outcomes",
+      "gridPos": {"x": 16, "y": 10, "w": 8, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sum by (outcome) (increase(day28_sandbox_runs_total[15m]))", "legendFormat": "sandbox:{{outcome}}", "refId": "A"},
+        {"expr": "sum by (outcome) (increase(day28_a2a_tasks_total[15m]))", "legendFormat": "a2a:{{outcome}}", "refId": "B"}
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Pipeline Steps by Outcome",
+      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[15m]))", "legendFormat": "{{step}}:{{outcome}}", "refId": "A"}]
+    }
+  ]
+}

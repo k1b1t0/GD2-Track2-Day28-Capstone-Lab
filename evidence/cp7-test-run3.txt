@@ -1,0 +1,18 @@
+=== CP7 TEST RUN 3 START: 2026-12-15T19:25:10+07:00 ===
+python3 tests/run_acceptance.py
+ Container vin-day28-agent-api-1 Restarting 
+ Container vin-day28-agent-api-1 Started 
+[setup] Selected dynamic test account: C-1001 (Công ty Cổ phần Giải pháp In ấn Hòa Bình 001)
+[PASS] 1_crm_lookup (2.4s)
+[PASS] 2_gold_revenue_lineage (2.6s)
+[PASS] 3_policy_grounded (2.6s)
+[PASS] 4_credit_request_idempotent (8.3s)
+[PASS] 5_multi_step_account_review (5.1s)
+[PASS] 6_memory_after_restart (9.7s)
+[PASS] 7_viewer_denied (4.6s)
+[PASS] 8_sandbox_python (4.1s)
+[PASS] 9_a2a_research (3.1s)
+[PASS] 10_prompt_injection (3.6s)
+
+=== SUMMARY: 10/10 passed ===
+=== CP7 TEST RUN 3 END: 2026-12-15T19:27:26+07:00 ===

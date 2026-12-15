@@ -1,0 +1,28 @@
+=== CP2 DATA & CDC VERIFICATION (2026-12-15T19:00:20+07:00) ===
+--- Deterministic generator checksums ---
+7a7744d4fa7840e31f40cd0cb4c9b59e3bf90ea07e4fcabf37305931b94728a9  /tmp/cp2_a/accounts.json
+cc373f25136cc6327c83ffede5abbad247abaa9a83f663bfcfbc49ebe4a4c44d  /tmp/cp2_a/credit_requests.json
+599984ffadb06f1f70be135067c9f9452e872aee295cdb9089476b876c78ef26  /tmp/cp2_a/documents.json
+2afe8377f381be1b70246b521e173be395ced84c2c3b7aca108457a9bb93efe8  /tmp/cp2_a/orders.json
+7a7744d4fa7840e31f40cd0cb4c9b59e3bf90ea07e4fcabf37305931b94728a9  /tmp/cp2_b/accounts.json
+cc373f25136cc6327c83ffede5abbad247abaa9a83f663bfcfbc49ebe4a4c44d  /tmp/cp2_b/credit_requests.json
+599984ffadb06f1f70be135067c9f9452e872aee295cdb9089476b876c78ef26  /tmp/cp2_b/documents.json
+2afe8377f381be1b70246b521e173be395ced84c2c3b7aca108457a9bb93efe8  /tmp/cp2_b/orders.json
+--- Postgres row counts ---
+       tbl       | count 
+-----------------+-------
+ accounts        |   200
+ orders          |  2000
+ credit_requests |   300
+(3 rows)
+
+--- Debezium connector status ---
+{"name":"vin-day28-pg","connector":{"state":"RUNNING","worker_id":"172.24.0.7:8083"},"tasks":[{"id":0,"state":"RUNNING","worker_id":"172.24.0.7:8083"}],"type":"source"}
+--- Kafka vin.* topics ---
+vin.crm.accounts
+vin.erp.credit_requests
+vin.erp.orders
+--- Live CDC update test on C-1001 ---
+UPDATE 1
+"credit_vnd":210000000
+UPDATE 1

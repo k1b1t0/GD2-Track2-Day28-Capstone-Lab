@@ -1,0 +1,35 @@
+=== CP1 CORE VERIFICATION (2026-12-15T18:59:43+07:00) ===
+--- pg_isready ---
+/var/run/postgresql:5432 - accepting connections
+--- pgvector extension ---
+                             List of installed extensions
+  Name   | Version |   Schema   |                     Description                      
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 1.0.0   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+--- wal_level ---
+ wal_level 
+-----------
+ logical
+(1 row)
+
+--- MinIO buckets ---
+['artifacts', 'lake', 'langfuse']
+--- Qdrant unauth check ---
+HTTP 401
+--- Qdrant auth check ---
+{"result":{"collections":[{"name":"docs"}]},"status":"ok","time":5.721e-6}
+--- LiteLLM liveliness ---
+"I'm alive!"
+--- LiteLLM wrong key -> 401 ---
+HTTP 401
+--- LiteLLM /v1/embeddings (model=embed, 384-dim) ---
+model: embed dim: 384 usage: {'completion_tokens': 0, 'prompt_tokens': 13, 'total_tokens': 13, 'completion_tokens_details': None, 'prompt_tokens_details': None}
+--- LiteLLM /metrics/ sample ---
+litellm_accounting_pending 0.0
+litellm_accounting_parked 0.0
+litellm_accounting_oldest_pending_seconds 0.0
+litellm_accounting_batch_seconds_bucket{le="0.005"} 0.0
+litellm_accounting_batch_seconds_bucket{le="0.01"} 0.0

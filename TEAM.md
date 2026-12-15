@@ -2,7 +2,7 @@
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| _(điền)_ | | | | |
+| Nguyễn Minh Đức | 2A202603960 | k1b1t0 | Toàn bộ (Platform, Data, Gateway/MCP/A2A, Agent, Observability, Báo cáo) | — |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
 - **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.
